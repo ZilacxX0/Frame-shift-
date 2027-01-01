@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FrameShift | FPS comparison</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0f15;color:#eff3fc;font:16px system-ui}
+main{max-width:760px;margin:auto;padding:6vh 5%}
+header,section,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{font-weight:800;letter-spacing:1px}
+i{color:#b6ff65}small,label,p{color:#abb7cc}
+h1{font-size:clamp(30px,6vw,46px);letter-spacing:-1.6px;margin:40px 0 6px}
+p{margin:0 0 26px;line-height:1.5}
+label{flex:1;min-width:0;font-size:14px}
+input,button,article{background:#161e2b;color:inherit;border:1px solid #334056;border-radius:12px}
+input{display:block;width:100%;font:bold 22px system-ui;color:white;padding:12px 8px;margin-top:8px}
+button{cursor:pointer;padding:9px 14px;font-weight:bold}
+button:hover,input:focus{border-color:#b6ff65}
+article{padding:24px;margin:20px 0}
+strong{font-size:clamp(32px,6vw,48px);color:#b6ff65;letter-spacing:-1px}
+.row{margin:22px 0 8px;font-size:14px}
+.track{height:12px;background:#303d51;border-radius:6px;overflow:hidden}
+.track div{height:100%;background:#92abff;border-radius:6px}
+#afterBar{background:#b6ff65}
+footer{border-top:1px solid #334056;margin-top:26px;padding-top:18px;line-height:1.7}
+[hidden]{display:none}
+</style>
+<main>
+<header><span><i>///</i> FRAMESHIFT</span><button id="reset">Reset example</button></header>
+<h1>Did your FPS improve?</h1>
+<p>Enter average FPS from two runs of the same game. Set your target to see how close you got.</p>
+<section>
+<label>Before<input type="number" min="1" max="9999" step="any" value="90"></label>
+<label>After<input type="number" min="1" max="9999" step="any" value="150"></label>
+<label>Target FPS<input type="number" min="1" max="9999" step="any" value="144"></label>
+</section>
+<article aria-live="polite">
+<div id="error" hidden>Enter a number from 1 to 9,999 in each field.</div>
+<div id="results">
+<small>CHANGE IN AVERAGE FPS</small>
+<section><strong id="change"></strong><b id="delta"></b></section>
+<div class="row">Before <b id="first"></b></div>
+<div class="track"><div id="beforeBar"></div></div>
+<div class="row">After <b id="second"></b></div>
+<div class="track"><div id="afterBar"></div></div>
+<footer><b id="status"></b><br><small id="times"></small></footer>
+</div>
+</article>
+<p>For a fair test, use the same map and route for both runs. Change one setting at a time.</p>
+</main>
+<script>
+const fields = [...document.querySelectorAll('input')];
+const el = id => document.getElementById(id);
+const format = n => Number(n.toFixed(2)).toString();
+const signed = n => (n > 0 ? '+' : '') + format(n);
+
+function compare() {
+  const values = fields.map(field => field.valueAsNumber);
+  const valid = values.every(n => n >= 1 && n <= 9999);
+  el('error').hidden = valid;
+  el('results').hidden = !valid;
+  if (!valid) return;
+
+  const [before, after, goal] = values;
+  const diff = after - before;
+  el('change').textContent = signed(diff / before * 100) + '%';
+  el('change').style.color = diff < 0 ? '#ff998d' : '#b6ff65';
+  el('delta').textContent = signed(diff) + ' FPS';
+  const peak = Math.max(before, after);
+  el('first').textContent = before + ' FPS';
+  el('second').textContent = after + ' FPS';
+  el('beforeBar').style.width = before / peak * 100 + '%';
+  el('afterBar').style.width = after / peak * 100 + '%';
+  el('status').textContent = after === goal ? 'Target met exactly' :
+    format(Math.abs(after - goal)) + ' FPS ' + (after > goal ? 'above' : 'below') + ' target';
+  el('times').textContent = 'Average time per frame: ' + format(1000 / before) +
+    ' ms → ' + format(1000 / after) + ' ms';
+}
+fields.forEach(field => field.addEventListener('input', compare));
+el('reset').onclick = () => {
+  fields.forEach(field => field.value = field.defaultValue);
+  compare();
+};
+compare();
+</script>
+</html>
